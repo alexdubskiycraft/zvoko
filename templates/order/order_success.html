@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Замовлення #{{ order.id }} оформлено — Zvoko{% endblock %}
+
+{% block content %}
+
+<div class="text-center py-4 mb-4 border-bottom border-warning">
+    <div class="success-icon mx-auto mb-3">✓</div>
+
+    <h2 class="text-warning fw-bold mb-2">
+        Дякуємо! Замовлення оформлено
+    </h2>
+
+    <p class="text-secondary mb-3">
+        Ми вже збираємо ваше замовлення та зв'яжемося з вами за номером
+        <span class="text-light fw-semibold">{{ order.phone }}</span>.
+    </p>
+
+    <span class="badge bg-warning text-dark fs-5 px-4 py-2">
+        Замовлення № {{ order.id }}
+    </span>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-7">
+        <div class="card bg-dark border-secondary shadow-sm h-100">
+            <div class="card-body p-4">
+                <h4 class="text-warning mb-4">Товари</h4>
+
+                {% for item in order.order_products.all %}
+                    <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="success-img rounded bg-white">
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <a href="{% url 'product_detail' item.product.id %}" class="text-light text-decoration-none">
+                                {{ item.product.name }}
+                            </a>
+                            <div class="text-secondary small">{{ item.price }} грн × {{ item.quantity }}</div>
+                        </div>
+                        <div class="text-warning fw-bold text-nowrap">
+                            {{ item.total_price|floatformat:2 }} грн
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <span class="fs-5 text-light">Разом до сплати</span>
+                    <span class="fs-3 text-warning fw-bold">{{ order.total_price|floatformat:2 }} грн</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card bg-dark border-warning shadow-lg h-100">
+            <div class="card-body p-4">
+                <h4 class="text-warning mb-4">Деталі замовлення</h4>
+
+                <dl class="success-details mb-0">
+                    <dt>Отримувач</dt>
+                    <dd>{{ order.surname }} {{ order.firstname }} {{ order.lastname }}</dd>
+
+                    <dt>Телефон</dt>
+                    <dd>{{ order.phone }}</dd>
+
+                    <dt>Email</dt>
+                    <dd>{{ order.email }}</dd>
+
+                    <dt>Оплата та отримання</dt>
+                    <dd>{{ order.get_payment_method_display }}</dd>
+
+                    <dt>Адреса</dt>
+                    <dd>{{ order.address }}</dd>
+
+                    <dt>Дата</dt>
+                    <dd>{{ order.created_at|date:"d.m.Y H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'category_list' %}" class="btn btn-warning text-dark fw-bold px-5 py-3">
+        Продовжити покупки
+    </a>
+</div>
+
+<style>
+.success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background-color: #ffc107;
+    color: #000;
+    font-size: 3rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 10px rgba(255, 193, 7, 0.15);
+}
+
+.success-img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.success-details dt {
+    color: #9e9e9e;
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+.success-details dd {
+    color: #f8f9fa;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+</style>
+
+{% endblock %}

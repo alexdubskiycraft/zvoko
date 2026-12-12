@@ -50,26 +50,46 @@
     </div>
 </div>
 
+
 <style>
-    /* Стилізація стандартних інпутів Django під темну тему */
+     .card-body {
+        background-color: #161616;
+     }
+    /* Темні інпути для форми входу */
     .card-body input[type="text"],
     .card-body input[type="password"] {
-        background-color: #121212;
-        border: 1px solid #444;
-        color: #ffffff;
+        background-color: #252525 !important;
+        border: 1px solid #444 !important;
+        color: #ffffff !important;
         border-radius: 6px;
         padding: 0.5rem 0.75rem;
         width: 100%;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    /* Колір тексту всередині інпутів */
+    .card-body input::placeholder {
+        color: #888 !important;
+    }
+
+    /* Коли поле активне */
     .card-body input[type="text"]:focus,
     .card-body input[type="password"]:focus {
-        background-color: #121212;
-        color: #ffffff;
-        border-color: #ffc107;
+        background-color: #252525 !important;
+        color: #ffffff !important;
+        border-color: #ffc107 !important;
         box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
         outline: none;
     }
+
+    /* Якщо браузер автоматично заповнює поля */
+    .card-body input:-webkit-autofill,
+    .card-body input:-webkit-autofill:hover,
+    .card-body input:-webkit-autofill:focus {
+        -webkit-text-fill-color: #ffffff !important;
+        box-shadow: 0 0 0 1000px #252525 inset !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
 </style>
+
 {% endblock %}

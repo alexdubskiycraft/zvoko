@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформлення замовлення — Zvoko{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-warning">
+    <h2 class="text-warning fw-bold mb-0">
+        📦 Оформлення замовлення
+    </h2>
+
+    <a href="{% url 'cart' %}" class="btn btn-outline-warning btn-sm">
+        &larr; Повернутися до кошика
+    </a>
+</div>
+
+<form method="post" class="zvoko-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger bg-dark text-danger border-danger mb-4">
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card card-zvoko shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="text-warning mb-4">
+                        <span class="step-badge">1</span> Контактні дані
+                    </h4>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            {{ form.surname.label_tag }}
+                            {{ form.surname }}
+                            {{ form.surname.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.firstname.label_tag }}
+                            {{ form.firstname }}
+                            {{ form.firstname.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form.lastname.label_tag }}
+                            {{ form.lastname }}
+                            {{ form.lastname.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.phone.label_tag }}
+                            {{ form.phone }}
+                            {{ form.phone.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email.label_tag }}
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-zvoko shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="text-warning mb-4">
+                        <span class="step-badge">2</span> Оплата та отримання
+                    </h4>
+
+                    <div class="row g-3 mb-2">
+                        {% for radio in form.payment_method %}
+                            <div class="col-md-4">
+                                <label class="payment-option h-100" for="{{ radio.id_for_label }}">
+                                    {{ radio.tag }}
+                                    <span class="payment-option-body">
+                                        <span class="payment-option-icon">
+                                            {% if radio.data.value == "in_shop" %}🏪{% elif radio.data.value == "np" %}📮{% else %}🚚{% endif %}
+                                        </span>
+                                        <span class="payment-option-text">{{ radio.choice_label }}</span>
+                                    </span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {{ form.payment_method.errors }}
+
+                    <div class="mt-4">
+                        {{ form.address.label_tag }}
+                        {{ form.address }}
+                        {{ form.address.errors }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card bg-dark border-warning shadow-lg sticky-top">
+                <div class="card-body">
+
+                    <h4 class="text-warning mb-4">
+                        Ваше замовлення
+                    </h4>
+
+                    {% for item in items %}
+                        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="checkout-img rounded bg-white">
+                            {% endif %}
+                            <div class="flex-grow-1 small">
+                                <div class="text-light">{{ item.product.name }}</div>
+                                <div class="text-secondary">{{ item.product.price }} грн × {{ item.quantity }}</div>
+                            </div>
+                            <div class="text-warning fw-bold text-nowrap">
+                                {{ item.total_price|floatformat:2 }} грн
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-light">Товарів</span>
+                        <span class="fw-bold text-warning">{{ total_quantity }} шт.</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-light">Доставка</span>
+                        <span class="text-success">Безкоштовно</span>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fs-5 text-light">Разом</span>
+                        <span class="fs-3 text-warning fw-bold">{{ total_price|floatformat:2 }} грн</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning text-dark fw-bold w-100 py-3">
+                        Підтвердити замовлення
+                    </button>
+
+                    <p class="text-secondary small text-center mt-3 mb-0">
+                        Оплата під час отримання. Натискаючи кнопку, ви підтверджуєте замовлення.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</form>
+
+<style>
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background-color: #ffc107;
+    color: #000;
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.payment-option {
+    display: block;
+    cursor: pointer;
+    margin: 0 !important;
+}
+
+.payment-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.payment-option-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    padding: 1rem;
+    text-align: center;
+    background-color: #252525;
+    border: 1px solid #444;
+    border-radius: 0.5rem;
+    transition: .25s;
+}
+
+.payment-option:hover .payment-option-body {
+    border-color: #ffc107;
+    transform: translateY(-3px);
+}
+
+.payment-option input:checked + .payment-option-body {
+    border-color: #ffc107;
+    background-color: rgba(255, 193, 7, 0.12);
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.payment-option input:focus-visible + .payment-option-body {
+    outline: 2px solid #ffc107;
+}
+
+.payment-option-icon {
+    font-size: 2rem;
+}
+
+.payment-option-text {
+    color: #f8f9fa;
+    font-weight: 500;
+}
+
+.zvoko-form .is-invalid {
+    border-color: #ff6b6b !important;
+}
+
+.checkout-img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.sticky-top {
+    top: 20px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const address = document.getElementById('{{ form.address.id_for_label }}');
+    const label = document.querySelector('label[for="{{ form.address.id_for_label }}"]');
+    const texts = {
+        in_shop: ['Магазин для самовивозу', 'Місто та адреса магазину Zvoko'],
+        np: ['Відділення Нової Пошти', 'Місто, номер відділення (напр. Київ, №25)'],
+        courier: ['Адреса доставки', 'Місто, вулиця, будинок, квартира'],
+    };
+    const update = () => {
+        const checked = document.querySelector('input[name="payment_method"]:checked');
+        if (!checked || !texts[checked.value]) return;
+        label.textContent = texts[checked.value][0];
+        address.placeholder = texts[checked.value][1];
+    };
+    document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', update));
+    update();
+});
+</script>
+
+{% endblock %}

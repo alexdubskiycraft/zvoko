@@ -10,7 +10,7 @@
     </h2>
 
     <span class="badge bg-warning text-dark fs-6">
-        {{ items|length }} товар(ів)
+        {{ total_quantity }} товар(ів)
     </span>
 </div>
 
@@ -65,29 +65,45 @@
 
                         <div class="d-flex justify-content-center align-items-center gap-2">
 
-                            <a href="#"
-                               class="btn btn-outline-warning btn-sm">
-                                -
-                            </a>
+                            <form method="post" action="{% url 'minus_cart_item' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-outline-warning btn-sm qty-btn"
+                                        title="{% if item.quantity > 1 %}Зменшити{% else %}Видалити з кошика{% endif %}">
+                                    -
+                                </button>
+                            </form>
 
                             <span class="badge bg-warning text-dark px-3 py-2">
                                 {{ item.quantity }}
                             </span>
 
-                            <a href="#"
-                               class="btn btn-outline-warning btn-sm">
-                                +
-                            </a>
+                            <form method="post" action="{% url 'plus_cart_item' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-outline-warning btn-sm qty-btn"
+                                        {% if item.quantity >= item.product.quantity %}disabled title="Більше немає в наявності"{% else %}title="Збільшити"{% endif %}>
+                                    +
+                                </button>
+                            </form>
 
                         </div>
 
                         <div class="mt-2">
 
                             <span class="text-success fw-bold">
-                                {{ item.product.price }} × {{ item.quantity }}
+                                {{ item.total_price|floatformat:2 }} грн
                             </span>
 
                         </div>
+
+                        <form method="post" action="{% url 'remove_cart_item' item.id %}" class="mt-1">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-link btn-sm text-secondary text-decoration-none p-0 remove-btn">
+                                Видалити
+                            </button>
+                        </form>
 
                     </div>
 
@@ -116,7 +132,7 @@
                     </span>
 
                     <span class="fw-bold text-warning">
-                        {{ items|length }}
+                        {{ total_quantity }} шт.
                     </span>
                 </div>
 
@@ -139,14 +155,14 @@
                     </span>
 
                     <span class="fs-3 text-warning fw-bold">
-                        {{ total_price }} грн
+                        {{ total_price|floatformat:2 }} грн
                     </span>
 
                 </div>
 
-                <button class="btn btn-warning text-dark fw-bold w-100 py-3">
+                <a href="{% url 'checkout' %}" class="btn btn-warning text-dark fw-bold w-100 py-3">
                     Оформити замовлення
-                </button>
+                </a>
 
                 <a href="{% url 'category_list' %}"
                    class="btn btn-outline-warning w-100 mt-2">
@@ -200,6 +216,14 @@
 .cart-img{
     max-height:100px;
     object-fit:contain;
+}
+
+.qty-btn{
+    width:32px;
+}
+
+.remove-btn:hover{
+    color:#ff6b6b !important;
 }
 
 .sticky-top{
